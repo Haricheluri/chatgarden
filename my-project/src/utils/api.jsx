@@ -3,7 +3,7 @@ import { useEffect } from "react";
 
 
 const API=axios.create({
-    baseURL:'https://chatgarden-wfhz.onrender.com/api/'
+    baseURL:'https://chatgarden-5ne8.onrender.com/api/'
 });
 
 
