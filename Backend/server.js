@@ -14,8 +14,19 @@ dotenv.config();
 
 const app = express();
 
+const allowedOrigins = [
+    "http://localhost:5173",
+    "https://chatgarden-two.vercel.app"
+];
+
+// Express CORS
+app.use(cors({
+    origin: allowedOrigins,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
+
 app.use(express.json());
-app.use(cors());
 
 // Create HTTP server
 const server = createServer(app);
@@ -23,8 +34,9 @@ const server = createServer(app);
 // Create Socket.IO server
 const io = new Server(server, {
     cors: {
-        origin: "http://localhost:5173",
-        methods: ["GET", "POST", "PUT"]
+        origin: allowedOrigins,
+        methods: ["GET", "POST", "PUT"],
+        credentials: true
     }
 });
 
@@ -73,44 +85,35 @@ io.on("connection", (socket) => {
 
     io.emit("onlineUsers", [...onlineUsers.keys()]);
 
-    // Join chat room
     socket.on("joinChat", (chatId) => {
-
         socket.join(`chat:${chatId}`);
-
         console.log("User joined chat:", chatId);
-
     });
 
-    // User starts typing
     socket.on("typing", (chatId) => {
-
         socket.to(`chat:${chatId}`).emit("typing", {
             chatId,
             userId: socket.userId
         });
-
     });
 
-    // User stops typing
     socket.on("stopTyping", (chatId) => {
-
         socket.to(`chat:${chatId}`).emit("stopTyping", {
             chatId,
             userId: socket.userId
         });
-
     });
 
-    // Disconnect
     socket.on("disconnect", () => {
 
         const userSockets = onlineUsers.get(userId);
 
-        userSockets.delete(socket.id);
+        if (userSockets) {
+            userSockets.delete(socket.id);
 
-        if (userSockets.size === 0) {
-            onlineUsers.delete(userId);
+            if (userSockets.size === 0) {
+                onlineUsers.delete(userId);
+            }
         }
 
         console.log("Online Users:", [...onlineUsers.keys()]);
@@ -121,6 +124,6 @@ io.on("connection", (socket) => {
 });
 
 // Start server
-server.listen(process.env.PORT, () => {
-    console.log("Server Started", process.env.PORT);
+server.listen(process.env.PORT || 5000, () => {
+    console.log("Server Started", process.env.PORT || 5000);
 });
