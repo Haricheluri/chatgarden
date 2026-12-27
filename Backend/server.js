@@ -14,14 +14,11 @@ dotenv.config();
 
 const app = express();
 
-const allowedOrigins = [
-    "http://localhost:5173",
-    "https://chatgarden-two.vercel.app"
-];
+
 
 // Express CORS
 app.use(cors({
-    origin: allowedOrigins,
+       origin: "*",
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"]
 }));
