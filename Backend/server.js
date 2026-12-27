@@ -14,11 +14,9 @@ dotenv.config();
 
 const app = express();
 
-
-
-// Express CORS
+// Express CORS - Allow all origins
 app.use(cors({
-       origin: "*",
+    origin: "*",
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"]
 }));
@@ -28,12 +26,11 @@ app.use(express.json());
 // Create HTTP server
 const server = createServer(app);
 
-// Create Socket.IO server
+// Create Socket.IO server - Allow all origins
 const io = new Server(server, {
     cors: {
-        origin: allowedOrigins,
-        methods: ["GET", "POST", "PUT"],
-        credentials: true
+        origin: "*",
+        methods: ["GET", "POST", "PUT"]
     }
 });
 
@@ -82,11 +79,13 @@ io.on("connection", (socket) => {
 
     io.emit("onlineUsers", [...onlineUsers.keys()]);
 
+    // Join chat room
     socket.on("joinChat", (chatId) => {
         socket.join(`chat:${chatId}`);
         console.log("User joined chat:", chatId);
     });
 
+    // User starts typing
     socket.on("typing", (chatId) => {
         socket.to(`chat:${chatId}`).emit("typing", {
             chatId,
@@ -94,6 +93,7 @@ io.on("connection", (socket) => {
         });
     });
 
+    // User stops typing
     socket.on("stopTyping", (chatId) => {
         socket.to(`chat:${chatId}`).emit("stopTyping", {
             chatId,
@@ -101,6 +101,7 @@ io.on("connection", (socket) => {
         });
     });
 
+    // Disconnect
     socket.on("disconnect", () => {
 
         const userSockets = onlineUsers.get(userId);
